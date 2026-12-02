@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-  <title>WaiCheck River Monitor · TIS Phantom Shadow</title>
-  <meta name="description" content="WaiCheck River Monitor — student-built freshwater telemetry dashboard by TIS Phantom Shadow." />
+  <title>WaiScan River Monitor · TIS Phantom Shadow</title>
+  <meta name="description" content="WaiScan River Monitor — student-built freshwater telemetry dashboard by TIS Phantom Shadow." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c81e2b'/%3E%3Cpath d='M6 13c2 2 4 2 6 0s4-2 6 0 4 2 6 0M6 20c2 2 4 2 6 0s4-2 6 0 4 2 6 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -554,7 +554,7 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">WaiCheck</div>
+          <div class="brand-title">WaiScan</div>
           <div class="brand-caption">RIVER WATCH · FLL</div>
         </div>
         <button class="mobile-close" id="close-sidebar" aria-label="Close navigation">✕</button>
@@ -991,8 +991,8 @@
     ];
 
     const state = {
-      gistUser: new URLSearchParams(location.search).get("user") || localStorage.getItem("waicheck_gist_user") || DEFAULT_GIST_USER,
-      gistId: new URLSearchParams(location.search).get("gist") || localStorage.getItem("waicheck_gist_id") || DEFAULT_GIST_ID,
+      gistUser: new URLSearchParams(location.search).get("user") || localStorage.getItem("WaiScan_gist_user") || DEFAULT_GIST_USER,
+      gistId: new URLSearchParams(location.search).get("gist") || localStorage.getItem("WaiScan_gist_id") || DEFAULT_GIST_ID,
       liveConnected: false,
       selectedMetric: "turbidity",
       station: "Tukituki Reach",
@@ -1174,7 +1174,7 @@
     let activeRiver = NZ_RIVERS[0];
 
     function getSavedEmbed(riverName) {
-      const saved = JSON.parse(localStorage.getItem("waicheck_sv_embeds") || "{}");
+      const saved = JSON.parse(localStorage.getItem("WaiScan_sv_embeds") || "{}");
       return saved[riverName] || DEFAULT_EMBEDS[riverName] || "";
     }
 
@@ -1209,9 +1209,9 @@
         alert("Please paste the Google Maps Embed URL starting with https://www.google.com/maps/embed?pb=...");
         return;
       }
-      const saved = JSON.parse(localStorage.getItem("waicheck_sv_embeds") || "{}");
+      const saved = JSON.parse(localStorage.getItem("WaiScan_sv_embeds") || "{}");
       saved[activeRiver.name] = cleanUrl;
-      localStorage.setItem("waicheck_sv_embeds", JSON.stringify(saved));
+      localStorage.setItem("WaiScan_sv_embeds", JSON.stringify(saved));
       updateStreetView(activeRiver);
     });
 
@@ -1249,7 +1249,7 @@
     streetLayer.addTo(nzMap);
 
     const redPinIcon = L.divIcon({
-      className: "waicheck-pin",
+      className: "WaiScan-pin",
       html: `<div style="width:16px;height:16px;border-radius:50%;background:#c81e2b;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.45);"></div>`,
       iconSize: [16, 16],
       iconAnchor: [8, 8]
@@ -1346,8 +1346,8 @@
     document.getElementById("save-gist-btn").addEventListener("click", () => {
       state.gistUser = gistUserInput.value.trim();
       state.gistId = gistInput.value.trim();
-      localStorage.setItem("waicheck_gist_user", state.gistUser);
-      localStorage.setItem("waicheck_gist_id", state.gistId);
+      localStorage.setItem("WaiScan_gist_user", state.gistUser);
+      localStorage.setItem("WaiScan_gist_id", state.gistId);
       modal.classList.remove("open");
       fetchGistReadings();
     });
