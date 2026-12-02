@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet Real Map -->
+  <!-- Leaflet Real Interactive Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <!-- Pannellum Real 360° Spherical Panorama Viewer -->
+  <!-- Pannellum (only used if you upload your own local 360° camera photo) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
   <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 
@@ -382,7 +382,7 @@
     .public-card h3 { font-size: 0.95rem; margin-bottom: 4px; color: var(--accent); }
     .public-card p { font-size: 0.84rem; color: var(--ink-muted); }
 
-    /* River Explorer: Real 360° & Real NZ Map */
+    /* River Explorer: Real Street View 360° & Real NZ Map */
     .river-explorer-heading {
       display: flex; justify-content: space-between; align-items: flex-end;
       gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
@@ -411,27 +411,39 @@
       background: var(--bg); padding: 3px 8px; border-radius: 99px;
     }
 
-    /* Real Pannellum 360 Container */
-    #panorama-360 {
+    /* Real 360° Container */
+    .streetview-box {
       width: 100%;
-      height: 330px;
+      height: 360px;
       border-radius: var(--radius-md);
       overflow: hidden;
       border: 1px solid var(--border);
       background: #191516;
+      position: relative;
     }
-    .pnlm-load-box { background-color: rgba(25, 21, 22, 0.85) !important; border-radius: 10px !important; }
+    .streetview-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    #local-pano-viewer {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
 
     .river-view-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .river-control-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-    .river-control-buttons button, .file-upload-label {
+    .river-control-buttons button, .file-upload-label, .external-link-btn {
       display: inline-flex; align-items: center; gap: 5px;
       background: var(--bg); border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm); padding: 6px 10px;
       font-size: 0.78rem; font-weight: 600; color: var(--ink); cursor: pointer;
+      text-decoration: none;
       transition: all 0.15s;
     }
-    .river-control-buttons button:hover, .file-upload-label:hover {
+    .river-control-buttons button:hover, .file-upload-label:hover, .external-link-btn:hover {
       border-color: var(--accent); color: var(--accent);
     }
     .river-control-buttons button.primary-mini {
@@ -443,7 +455,7 @@
     /* Real Leaflet NZ Map */
     #nz-real-map {
       width: 100%;
-      height: 330px;
+      height: 360px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       z-index: 1;
@@ -558,7 +570,7 @@
         </a>
         <a class="nav-link" href="#explorer">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          360° &amp; NZ Map
+          Real 360° &amp; NZ Map
         </a>
         <a class="nav-link" href="#alerts">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
@@ -567,13 +579,13 @@
       </nav>
 
       <div class="sidebar-section-label">FIELD STATION</div>
-      <button class="station-side" type="button" id="sidebar-station-btn">
+      <button class="station-side" type="button">
         <span class="station-pin">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
         </span>
         <span class="station-side-copy">
-          <strong id="sidebar-station-name">Willow Bend</strong>
-          <small>Creekside reach · ESP32 Node</small>
+          <strong id="sidebar-station-name">Tukituki Reach</strong>
+          <small>Black Bridge · ESP32 Node</small>
         </span>
       </button>
 
@@ -587,7 +599,7 @@
             <p>Student-built freshwater watch between site visits.</p>
           </div>
         </div>
-        <div class="sidebar-foot">GITHUB PAGES · v2.0 RED EDITION</div>
+        <div class="sidebar-foot">GITHUB PAGES · RED EDITION</div>
       </div>
     </aside>
 
@@ -615,16 +627,16 @@
           <div>
             <div class="eyebrow"><span class="eyebrow-line"></span> FIELD NOTEBOOK <span class="mono">/ 01</span></div>
             <h1>Know your river,<br />between visits.</h1>
-            <p class="intro">A clear read on what’s changing at <strong id="intro-station">Willow Bend</strong> — built by TIS Phantom Shadow.</p>
+            <p class="intro">A clear read on what’s changing at <strong id="intro-station">Tukituki Reach</strong> — built by TIS Phantom Shadow.</p>
           </div>
           <div class="station-picker-wrap">
             <label for="station-select">MONITORING STATION</label>
             <div class="select-shell">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
               <select id="station-select">
-                <option value="Willow Bend">Willow Bend (ESP32 Live)</option>
-                <option value="Tukituki Reach">Tukituki Reach (Hawke's Bay)</option>
+                <option value="Tukituki Reach">Tukituki Reach (ESP32 Live)</option>
                 <option value="Ngaruroro Bridge">Ngaruroro Bridge</option>
+                <option value="Waikato Station">Waikato Station</option>
               </select>
             </div>
             <span class="station-note">Live GitHub Gist telemetry active</span>
@@ -653,7 +665,7 @@
               <div class="section-kicker">THE FOUR SIGNALS</div>
               <h2>At a glance</h2>
             </div>
-            <div class="sample-caption" id="readings-mode-caption">LIVE TELEMETRY · CLICK A CARD FOR TREND</div>
+            <div class="sample-caption">LIVE TELEMETRY · CLICK A CARD FOR TREND</div>
           </div>
 
           <div class="metric-grid">
@@ -741,7 +753,7 @@
             </div>
             <span class="register-count">8 readings · 3 stations</span>
           </div>
-          <p class="register-note">Willow Bend updates automatically from your ESP32 telemetry feed; Tukituki Reach and Ngaruroro Bridge show Hawke’s Bay comparative baselines.</p>
+          <p class="register-note">Tukituki Reach updates automatically from your ESP32 telemetry feed; Ngaruroro Bridge and Waikato Station show comparative baselines.</p>
           <div class="register-table-wrap">
             <table class="register-table">
               <thead>
@@ -765,7 +777,7 @@
               <h2>Is the stream healthy today?</h2>
             </div>
           </div>
-          <p class="register-note">Current readings at Willow Bend are compared against healthy New Zealand freshwater guidelines for native fish and macroinvertebrates.</p>
+          <p class="register-note">Current readings are compared against healthy New Zealand freshwater guidelines for native fish and macroinvertebrates.</p>
           <div class="public-grid">
             <div class="public-card">
               <h3>Water Clarity</h3>
@@ -777,48 +789,55 @@
             </div>
             <div class="public-card">
               <h3>Flow &amp; Probe Check</h3>
-              <p id="pub-water">Water contact confirmed at the sensor housing.</p>
+              <p id="pub-water">Water contact confirmed on probe G32.</p>
             </div>
           </div>
         </section>
 
-        <!-- River Explorer: Real 360° Sphere + Real NZ Map -->
+        <!-- River Explorer: Real-Life Street View 360° + Real NZ Map -->
         <section id="explorer">
           <div class="river-explorer-heading">
             <div>
-              <div class="section-kicker">REAL 360° FIELD VIEW &amp; REAL AOTEAROA MAP</div>
+              <div class="section-kicker">REAL-LIFE 360° STREET VIEW &amp; INTERACTIVE NZ MAP</div>
               <h2>River explorer</h2>
-              <p>Drag in full 360° × 180° spherical view (or upload your own 360° photo), and explore real New Zealand rivers on the interactive map.</p>
+              <p>Look around real-life 360° photography captured at river crossings across Aotearoa, and click any river on the map to jump there.</p>
             </div>
             <span class="river-explorer-index">FIELD GUIDE <b>02</b></span>
           </div>
 
           <div class="river-explorer-grid">
-            <!-- Real 360° Spherical Viewer -->
+            <!-- Real-Life 360° Street View -->
             <article class="river-view-card">
               <div class="river-view-topline">
-                <span class="river-view-label">REAL 360° × 180° SPHERICAL VIEWER</span>
-                <span class="river-view-badge">WEBGL · DRAG, ZOOM &amp; FULLSCREEN</span>
+                <span class="river-view-label" id="sv-location-label">REAL-LIFE 360° · TUKITUKI RIVER (BLACK BRIDGE)</span>
+                <span class="river-view-badge">GOOGLE STREET VIEW 360°</span>
               </div>
 
-              <div id="panorama-360" aria-label="Interactive 360 degree river panorama"></div>
+              <div class="streetview-box">
+                <iframe
+                  id="streetview-iframe"
+                  title="Real-life 360 degree view of New Zealand river"
+                  src="https://maps.google.com/maps?q=-39.6133,176.9392&layer=c&cbll=-39.6133,176.9392&cbp=12,35,0,0,0&output=svembed"
+                  allowfullscreen
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+                <div id="local-pano-viewer"></div>
+              </div>
 
               <div class="river-view-controls">
                 <div class="river-control-buttons">
-                  <button type="button" id="pano-angle-upstream">Upstream</button>
-                  <button type="button" id="pano-angle-probe">Sensor Post</button>
-                  <button type="button" id="pano-angle-sky">Sky / Canopy</button>
-                  <button type="button" id="pano-autorotate">Auto-Pan</button>
-                </div>
-                <div class="river-control-buttons">
-                  <label class="file-upload-label" title="Load a 360° equirectangular photo from your phone or camera">
-                    📷 Upload 360° Photo
+                  <button type="button" class="primary-mini" id="mode-streetview-btn">Real Street View 360°</button>
+                  <label class="file-upload-label" title="Load your own 360° photo file from your phone or camera">
+                    📷 Load My 360° Photo
                     <input type="file" id="upload-360-file" accept="image/*" style="display:none;" />
                   </label>
-                  <button type="button" class="primary-mini" id="open-360-url-btn">360° URL</button>
                 </div>
+                <a class="external-link-btn" id="open-gmaps-360" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-39.6133,176.9392&heading=35" target="_blank" rel="noopener">
+                  Open Fullscreen ↗
+                </a>
               </div>
-              <p class="river-view-caption" id="pano-caption">True spherical 360° projection: drag in any direction (up, down, 360° around), scroll to zoom, or upload a 360° photo taken at your river site.</p>
+              <p class="river-view-caption" id="pano-caption">Drag inside the Street View frame to look around in real life, or click any river pin on the map to jump to that river’s bridge view.</p>
             </article>
 
             <!-- Real Leaflet Interactive Map of New Zealand -->
@@ -826,7 +845,7 @@
               <div class="river-map-heading">
                 <div>
                   <span class="river-view-label">REAL INTERACTIVE MAP · AOTEAROA NZ</span>
-                  <h3 style="font-size:1.05rem;">New Zealand rivers &amp; catchments</h3>
+                  <h3 style="font-size:1.05rem;">New Zealand rivers &amp; crossings</h3>
                 </div>
                 <div class="river-control-buttons">
                   <button type="button" class="primary-mini" id="map-layer-street">Map</button>
@@ -841,7 +860,7 @@
 
               <div class="river-info-box" id="river-info-box">
                 <strong>Tukituki River · Hawke’s Bay (117 km)</strong>
-                Flows from the Ruahine Range across the Heretaunga Plains to Hawke Bay near Haumoana.
+                Black Bridge crossing near Haumoana — flows from the Ruahine Range across the Heretaunga Plains to Hawke Bay.
               </div>
             </article>
           </div>
@@ -875,86 +894,90 @@
     </div>
   </div>
 
-  <!-- 360° Photo URL Modal -->
-  <div class="modal-backdrop" id="pano-url-modal" role="dialog" aria-modal="true" aria-labelledby="pano-modal-title">
-    <div class="modal-card">
-      <h3 id="pano-modal-title">Load External 360° Equirectangular Photo</h3>
-      <p>Paste a direct image link to any 360° equirectangular photo (2:1 aspect ratio, CORS-enabled) to view it in full spherical 360°.</p>
-      <input type="url" class="modal-input" id="pano-url-input" placeholder="https://example.com/river-360.jpg" />
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary" id="close-pano-modal">Cancel</button>
-        <button type="button" class="btn-primary" id="load-pano-url-btn">Load 360° View</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     // Pre-configured with your GitHub Gist ID
     const DEFAULT_GIST_ID = "bec805e4a7964b5fab8bff59ca563634";
 
+    // Real NZ river bridge coordinates where real-life Google Street View 360° exists
     const NZ_RIVERS = [
       {
         name: "Tukituki River",
+        crossing: "Black Bridge · Haumoana",
         region: "Hawke's Bay · 117 km",
-        lat: -39.6392,
-        lng: 176.9154,
-        zoom: 12,
-        desc: "Flows from the Ruahine Range across the Heretaunga Plains to Hawke Bay near Haumoana."
+        lat: -39.6133,
+        lng: 176.9392,
+        heading: 35,
+        zoom: 14,
+        desc: "Black Bridge crossing near Haumoana — flows from the Ruahine Range across the Heretaunga Plains to Hawke Bay."
       },
       {
         name: "Ngaruroro River",
+        crossing: "Chesterhope Bridge · Pakowhai",
         region: "Hawke's Bay · 164 km",
-        lat: -39.5895,
-        lng: 176.8120,
-        zoom: 12,
-        desc: "Major braided Hawke's Bay river rising in the Kaimanawa Ranges and reaching the coast near Clive."
+        lat: -39.5919,
+        lng: 176.8858,
+        heading: 80,
+        zoom: 14,
+        desc: "Chesterhope Bridge crossing — braided Hawke's Bay river rising in the Kaimanawa Ranges and reaching the sea near Clive."
       },
       {
         name: "Waikato River",
+        crossing: "Victoria Bridge · Hamilton",
         region: "Waikato · 425 km",
-        lat: -37.7870,
-        lng: 175.2793,
-        zoom: 11,
+        lat: -37.7875,
+        lng: 175.2845,
+        heading: 160,
+        zoom: 14,
         desc: "New Zealand’s longest river, flowing from Lake Taupō through Hamilton to Port Waikato."
       },
       {
         name: "Whanganui River",
+        crossing: "City Bridge · Whanganui",
         region: "Manawatū-Whanganui · 290 km",
-        lat: -39.9301,
-        lng: 175.0479,
-        zoom: 11,
+        lat: -39.9348,
+        lng: 175.0528,
+        heading: 40,
+        zoom: 14,
         desc: "First river in the world granted legal personhood (Te Awa Tupua), winding from Mt Tongariro to the Tasman Sea."
       },
       {
         name: "Rangitīkei River",
+        crossing: "SH1 Bridge · Bulls",
         region: "Manawatū-Whanganui · 241 km",
-        lat: -40.0680,
-        lng: 175.4320,
-        zoom: 11,
+        lat: -40.1783,
+        lng: 175.3789,
+        heading: 110,
+        zoom: 14,
         desc: "Renowned for deep papa-clay gorges and clear headwaters rising in the Kaimanawa Ranges."
       },
       {
         name: "Buller / Kawatiri",
+        crossing: "Buller Bridge · Westport",
         region: "West Coast · 170 km",
-        lat: -41.7562,
-        lng: 171.6037,
-        zoom: 11,
+        lat: -41.7618,
+        lng: 171.5925,
+        heading: 200,
+        zoom: 14,
         desc: "High-volume West Coast river draining Lake Rotoiti through dramatic granite gorges to Westport."
       },
       {
         name: "Waimakariri River",
+        crossing: "Old Waimakariri Bridge · Kaiapoi",
         region: "Canterbury · 151 km",
-        lat: -43.3910,
-        lng: 172.6480,
-        zoom: 11,
+        lat: -43.4168,
+        lng: 172.6495,
+        heading: 95,
+        zoom: 14,
         desc: "Classic braided Canterbury river fed by Southern Alps snowmelt north of Christchurch."
       },
       {
         name: "Clutha / Mata-Au",
+        crossing: "Alexandra Bridge · SH8",
         region: "Otago · 338 km",
-        lat: -45.2530,
-        lng: 169.3920,
-        zoom: 10,
+        lat: -45.2535,
+        lng: 169.3765,
+        heading: 30,
+        zoom: 14,
         desc: "New Zealand’s highest-volume river, draining Lakes Wānaka, Hāwea, and Whakatipu."
       }
     ];
@@ -963,7 +986,7 @@
       gistId: new URLSearchParams(location.search).get("gist") || localStorage.getItem("waicheck_gist_id") || DEFAULT_GIST_ID,
       liveConnected: false,
       selectedMetric: "turbidity",
-      station: "Willow Bend",
+      station: "Tukituki Reach",
       current: { ph: 7.30, turbidity: 8.4, water_detected: true, temp: 16.8 },
       history: {
         turbidity: [9.8, 9.5, 9.1, 8.9, 8.6, 8.4],
@@ -1025,14 +1048,14 @@
         water_detected ? "Water contact confirmed on probe G32." : "Probe G32 currently reports dry / above water level.";
 
       const rows = [
-        { station: "Willow Bend (Live)", measure: "Turbidity", val: `${Number(turbidity).toFixed(1)} NTU`, status: stTurb, selected: true },
-        { station: "Willow Bend (Live)", measure: "pH Level", val: `${Number(ph).toFixed(2)} pH`, status: stPh, selected: true },
-        { station: "Willow Bend (Live)", measure: "Water Contact", val: water_detected ? "Detected" : "Dry", status: stWater, selected: true },
-        { station: "Willow Bend (Live)", measure: "Water Temp", val: `${Number(temp).toFixed(1)} °C`, status: { level: "green", label: "GREEN" }, selected: true },
-        { station: "Tukituki Reach", measure: "Turbidity", val: "11.2 NTU", status: { level: "green", label: "GREEN" }, selected: false },
-        { station: "Tukituki Reach", measure: "pH Level", val: "7.45 pH", status: { level: "green", label: "GREEN" }, selected: false },
-        { station: "Ngaruroro Bridge", measure: "Turbidity", val: "6.8 NTU", status: { level: "green", label: "GREEN" }, selected: false },
-        { station: "Ngaruroro Bridge", measure: "pH Level", val: "7.50 pH", status: { level: "green", label: "GREEN" }, selected: false }
+        { station: "Tukituki Reach (Live)", measure: "Turbidity", val: `${Number(turbidity).toFixed(1)} NTU`, status: stTurb, selected: true },
+        { station: "Tukituki Reach (Live)", measure: "pH Level", val: `${Number(ph).toFixed(2)} pH`, status: stPh, selected: true },
+        { station: "Tukituki Reach (Live)", measure: "Water Contact", val: water_detected ? "Detected" : "Dry", status: stWater, selected: true },
+        { station: "Tukituki Reach (Live)", measure: "Water Temp", val: `${Number(temp).toFixed(1)} °C`, status: { level: "green", label: "GREEN" }, selected: true },
+        { station: "Ngaruroro Bridge", measure: "Turbidity", val: "11.2 NTU", status: { level: "green", label: "GREEN" }, selected: false },
+        { station: "Ngaruroro Bridge", measure: "pH Level", val: "7.45 pH", status: { level: "green", label: "GREEN" }, selected: false },
+        { station: "Waikato Station", measure: "Turbidity", val: "6.8 NTU", status: { level: "green", label: "GREEN" }, selected: false },
+        { station: "Waikato Station", measure: "pH Level", val: "7.50 pH", status: { level: "green", label: "GREEN" }, selected: false }
       ];
 
       document.getElementById("register-tbody").innerHTML = rows.map(r => `
@@ -1049,7 +1072,7 @@
         alerts.push({ level: "yellow", title: `pH reading (${Number(ph).toFixed(2)}) outside 6.5–8.5 target range`, detail: "Check probe calibration buffer or unsubmerged sensor reading." });
       }
       if (stTurb.level !== "green") {
-        alerts.push({ level: stTurb.level, title: `Turbidity elevated at ${Number(turbidity).toFixed(1)} NTU`, detail: "Possible runoff or suspended sediment pulse at Willow Bend." });
+        alerts.push({ level: stTurb.level, title: `Turbidity elevated at ${Number(turbidity).toFixed(1)} NTU`, detail: "Possible runoff or suspended sediment pulse." });
       }
       if (!water_detected) {
         alerts.push({ level: "yellow", title: "Water contact probe (G32) reports DRY", detail: "Sensor housing may be above low-flow water level." });
@@ -1139,195 +1162,41 @@
       }
     }
 
-    // --- Real 360° Spherical Panorama (Pannellum) ---
-    function createEquirectangularRiverTexture() {
-      const c = document.createElement("canvas");
-      c.width = 2048;
-      c.height = 1024;
-      const ctx = c.getContext("2d");
+    // --- Real-Life Street View 360° & User 360° Photo Loader ---
+    const svIframe = document.getElementById("streetview-iframe");
+    const localPanoDiv = document.getElementById("local-pano-viewer");
+    let localPanoViewer = null;
 
-      // Sky dome
-      const sky = ctx.createLinearGradient(0, 0, 0, 512);
-      sky.addColorStop(0, "#1d4e78");
-      sky.addColorStop(0.55, "#6ea8c9");
-      sky.addColorStop(1, "#dfece8");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, 2048, 512);
-
-      // Sun & soft atmospheric clouds
-      ctx.fillStyle = "rgba(255, 250, 232, 0.9)";
-      ctx.beginPath();
-      ctx.arc(420, 210, 34, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-      for (let i = 0; i < 18; i++) {
-        const cx = (i * 120 + 60) % 2048;
-        const cy = 140 + (i % 4) * 55;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 90 + (i % 3) * 30, 18, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 360-degree seamless mountain ridge (wraps cleanly at x=0 and x=2048)
-      ctx.fillStyle = "#5b7c73";
-      ctx.beginPath();
-      ctx.moveTo(0, 512);
-      for (let x = 0; x <= 2048; x += 16) {
-        const a = (x / 2048) * Math.PI * 2;
-        const h = 95 + Math.sin(a * 3) * 42 + Math.cos(a * 7) * 24 + Math.sin(a * 13) * 10;
-        ctx.lineTo(x, 512 - h);
-      }
-      ctx.lineTo(2048, 512);
-      ctx.closePath();
-      ctx.fill();
-
-      // Closer native bush hills
-      ctx.fillStyle = "#2f5241";
-      ctx.beginPath();
-      ctx.moveTo(0, 520);
-      for (let x = 0; x <= 2048; x += 16) {
-        const a = (x / 2048) * Math.PI * 2;
-        const h = 48 + Math.cos(a * 2 + 1) * 28 + Math.sin(a * 9) * 12;
-        ctx.lineTo(x, 520 - h);
-      }
-      ctx.lineTo(2048, 520);
-      ctx.closePath();
-      ctx.fill();
-
-      // Water surface & riverbed perspective
-      const water = ctx.createLinearGradient(0, 512, 0, 1024);
-      water.addColorStop(0, "#4f948a");
-      water.addColorStop(0.35, "#2b6b62");
-      water.addColorStop(1, "#183833");
-      ctx.fillStyle = water;
-      ctx.fillRect(0, 512, 2048, 512);
-
-      // Riverbank gravel bars on east & west sides
-      ctx.fillStyle = "#6c655e";
-      ctx.beginPath();
-      ctx.ellipse(512, 575, 290, 42, 0, 0, Math.PI * 2);
-      ctx.ellipse(1536, 575, 290, 42, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Water ripples & sun reflection
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 95; i++) {
-        const rx = (i * 173) % 2000;
-        const ry = 530 + ((i * 59) % 450);
-        const rw = 25 + (ry - 512) * 0.28;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.quadraticCurveTo(rx + rw * 0.5, ry - 4, rx + rw, ry);
-        ctx.stroke();
-      }
-
-      // Riverbed cobbles directly beneath the viewer (nadir)
-      for (let i = 0; i < 140; i++) {
-        const cx = (i * 97) % 2048;
-        const cy = 830 + ((i * 43) % 185);
-        ctx.fillStyle = i % 2 === 0 ? "rgba(140,130,120,0.35)" : "rgba(40,48,45,0.4)";
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 24, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // WaiCheck red telemetry post in the stream (yaw ~ 0°)
-      ctx.fillStyle = "#e5e5e5";
-      ctx.fillRect(1016, 475, 16, 155);
-      ctx.fillStyle = "#c81e2b";
-      ctx.fillRect(1004, 480, 40, 28);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 11px Inter, sans-serif";
-      ctx.fillText("WC-01", 1007, 498);
-
-      return c.toDataURL("image/jpeg", 0.9);
+    function updateStreetView(river) {
+      localPanoDiv.style.display = "none";
+      svIframe.style.display = "block";
+      svIframe.src = `https://maps.google.com/maps?q=${river.lat},${river.lng}&layer=c&cbll=${river.lat},${river.lng}&cbp=12,${river.heading},0,0,0&output=svembed`;
+      document.getElementById("sv-location-label").textContent = `REAL-LIFE 360° · ${river.name.toUpperCase()} (${river.crossing.toUpperCase()})`;
+      document.getElementById("open-gmaps-360").href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${river.lat},${river.lng}&heading=${river.heading}`;
+      document.getElementById("pano-caption").textContent = `Real Google Street View 360° at ${river.crossing} (${river.name}). Drag to look around in 360°.`;
     }
 
-    let panoViewer = null;
-    let autoRotating = false;
-
-    function initPannellum(panoSrc) {
-      if (panoViewer) {
-        panoViewer.destroy();
-      }
-      panoViewer = pannellum.viewer("panorama-360", {
-        type: "equirectangular",
-        panorama: panoSrc,
-        autoLoad: true,
-        compass: true,
-        showZoomCtrl: true,
-        showFullscreenCtrl: true,
-        yaw: 0,
-        pitch: -4,
-        hfov: 100,
-        hotSpots: [
-          {
-            pitch: -6,
-            yaw: 0,
-            type: "info",
-            text: "WaiCheck ESP32 Station · G34 pH, G35 Turbidity, G32 Water Probe"
-          },
-          {
-            pitch: -2,
-            yaw: 95,
-            type: "info",
-            text: "East Gravel Bar · Riparian buffer zone"
-          },
-          {
-            pitch: 2,
-            yaw: -140,
-            type: "info",
-            text: "Upstream Riffle · Incoming catchment flow"
-          }
-        ]
-      });
-    }
-
-    initPannellum(createEquirectangularRiverTexture());
-
-    document.getElementById("pano-angle-upstream").addEventListener("click", () => {
-      if (panoViewer) panoViewer.lookAt(-2, -140, 95);
-    });
-    document.getElementById("pano-angle-probe").addEventListener("click", () => {
-      if (panoViewer) panoViewer.lookAt(-6, 0, 90);
-    });
-    document.getElementById("pano-angle-sky").addEventListener("click", () => {
-      if (panoViewer) panoViewer.lookAt(38, 25, 105);
-    });
-    document.getElementById("pano-autorotate").addEventListener("click", (e) => {
-      if (!panoViewer) return;
-      autoRotating = !autoRotating;
-      if (autoRotating) {
-        panoViewer.startAutoRotate(-4);
-        e.target.textContent = "Stop Pan";
-      } else {
-        panoViewer.stopAutoRotate();
-        e.target.textContent = "Auto-Pan";
-      }
+    document.getElementById("mode-streetview-btn").addEventListener("click", () => {
+      localPanoDiv.style.display = "none";
+      svIframe.style.display = "block";
     });
 
-    // Upload local 360° photo from phone/camera
     document.getElementById("upload-360-file").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const objUrl = URL.createObjectURL(file);
-      initPannellum(objUrl);
-      document.getElementById("pano-caption").textContent = `Viewing uploaded 360° photo: ${file.name} — drag in any direction or click fullscreen.`;
-    });
-
-    // Load external 360° photo URL
-    const panoModal = document.getElementById("pano-url-modal");
-    document.getElementById("open-360-url-btn").addEventListener("click", () => panoModal.classList.add("open"));
-    document.getElementById("close-pano-modal").addEventListener("click", () => panoModal.classList.remove("open"));
-    document.getElementById("load-pano-url-btn").addEventListener("click", () => {
-      const url = document.getElementById("pano-url-input").value.trim();
-      if (url) {
-        initPannellum(url);
-        document.getElementById("pano-caption").textContent = "Viewing custom 360° panorama URL — drag in any direction or scroll to zoom.";
-      }
-      panoModal.classList.remove("open");
+      svIframe.style.display = "none";
+      localPanoDiv.style.display = "block";
+      if (localPanoViewer) localPanoViewer.destroy();
+      localPanoViewer = pannellum.viewer("local-pano-viewer", {
+        type: "equirectangular",
+        panorama: objUrl,
+        autoLoad: true,
+        compass: true,
+        showFullscreenCtrl: true
+      });
+      document.getElementById("sv-location-label").textContent = `YOUR 360° FIELD PHOTO · ${file.name.toUpperCase()}`;
+      document.getElementById("pano-caption").textContent = `Viewing your uploaded 360° photo (${file.name}). Click "Real Street View 360°" anytime to switch back.`;
     });
 
     // --- Real Interactive New Zealand Map (Leaflet) ---
@@ -1359,12 +1228,13 @@
       nzMap.flyTo([river.lat, river.lng], river.zoom, { duration: 1.1 });
       if (marker) marker.openPopup();
       document.getElementById("river-info-box").innerHTML = `<strong>${river.name} · ${river.region}</strong>${river.desc}`;
+      updateStreetView(river);
     }
 
     NZ_RIVERS.forEach((river, idx) => {
       const marker = L.marker([river.lat, river.lng], { icon: redPinIcon })
         .addTo(nzMap)
-        .bindPopup(`<strong>${river.name}</strong><br/><small>${river.region}</small>`);
+        .bindPopup(`<strong>${river.name}</strong><br/><small>${river.crossing}</small>`);
 
       marker.on("click", () => selectRiverOnMap(river, marker));
 
