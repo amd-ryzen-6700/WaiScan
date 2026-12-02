@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
   <title>WaiCheck River Monitor · TIS Phantom Shadow</title>
   <meta name="description" content="WaiCheck River Monitor — student-built freshwater telemetry dashboard by TIS Phantom Shadow." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c81e2b'/%3E%3Cpath d='M6 13c2 2 4 2 6 0s4-2 6 0 4 2 6 0M6 20c2 2 4 2 6 0s4-2 6 0 4 2 6 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -13,7 +14,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
-  <!-- Pannellum (only used if you upload your own local 360° camera photo) -->
+  <!-- Pannellum (used if you upload your own local 360° camera photo) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css" />
   <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 
@@ -508,6 +509,7 @@
     }
     .modal-card h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--accent); }
     .modal-card p { font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 14px; }
+    .modal-label { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-muted); margin-bottom: 4px; }
     .modal-input {
       width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong); font-family: 'JetBrains Mono', monospace;
@@ -650,7 +652,7 @@
             <div class="status-heading">
               Indicator status <span class="status-label" id="status-badge">GREEN · READY</span>
             </div>
-            <p id="status-description">Connected to GitHub Gist bec805e4… Polling every 10 seconds for live ESP32 packets.</p>
+            <p id="status-description">Streaming readings.json from GitHub Gist bec805e4… every 10 seconds.</p>
           </div>
           <div class="status-side-note">
             <span class="status-signal"><span></span><span></span><span></span></span>
@@ -818,6 +820,7 @@
                   id="streetview-iframe"
                   title="Real-life 360 degree view of New Zealand river"
                   src="https://maps.google.com/maps?q=-39.6133,176.9392&layer=c&cbll=-39.6133,176.9392&cbp=12,35,0,0,0&output=svembed"
+                  allow="accelerometer; gyroscope; magnetometer; fullscreen"
                   allowfullscreen
                   loading="lazy"
                   referrerpolicy="no-referrer-when-downgrade">
@@ -884,7 +887,10 @@
   <div class="modal-backdrop" id="gist-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <h3 id="modal-title">GitHub Gist Telemetry Connection</h3>
-      <p>Connected to your public GitHub Gist ID below. WaiCheck fetches <span class="mono">readings.json</span> every 10 seconds directly from GitHub’s API.</p>
+      <p>Fetches <span class="mono">readings.json</span> directly from GitHub’s raw Gist CDN every 10 seconds with no API rate limits.</p>
+      <label class="modal-label" for="gist-user-input">GITHUB USERNAME</label>
+      <input type="text" class="modal-input" id="gist-user-input" placeholder="e.g. amd-ryzen-6700" />
+      <label class="modal-label" for="gist-id-input">GIST ID</label>
       <input type="text" class="modal-input" id="gist-id-input" placeholder="e.g. bec805e4a7964b5fab8bff59ca563634" />
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="simulate-ping-btn">Test Sample Packet</button>
@@ -895,10 +901,9 @@
   </div>
 
   <script>
-    // Pre-configured with your GitHub Gist ID
+    const DEFAULT_GIST_USER = "amd-ryzen-6700";
     const DEFAULT_GIST_ID = "bec805e4a7964b5fab8bff59ca563634";
 
-    // Real NZ river bridge coordinates where real-life Google Street View 360° exists
     const NZ_RIVERS = [
       {
         name: "Tukituki River",
@@ -983,6 +988,7 @@
     ];
 
     const state = {
+      gistUser: new URLSearchParams(location.search).get("user") || localStorage.getItem("waicheck_gist_user") || DEFAULT_GIST_USER,
       gistId: new URLSearchParams(location.search).get("gist") || localStorage.getItem("waicheck_gist_id") || DEFAULT_GIST_ID,
       liveConnected: false,
       selectedMetric: "turbidity",
@@ -1077,7 +1083,7 @@
       if (!water_detected) {
         alerts.push({ level: "yellow", title: "Water contact probe (G32) reports DRY", detail: "Sensor housing may be above low-flow water level." });
       }
-      alerts.push({ level: "green", title: "ESP32 Telemetry Link Nominal", detail: state.liveConnected ? "Receiving 10-second updates via GitHub Gist." : "Connected to Gist bec805e4a7964b5fab8bff59ca563634." });
+      alerts.push({ level: "green", title: "ESP32 Telemetry Link Nominal", detail: state.liveConnected ? "Receiving live updates via GitHub Gist." : "Connected to Gist bec805e4a7964b5fab8bff59ca563634." });
 
       document.getElementById("alert-badge").textContent = alerts.length;
       document.getElementById("alert-list").innerHTML = alerts.map(a => `
@@ -1125,19 +1131,15 @@
       `;
     }
 
+    // Uses gist.githubusercontent.com directly — bypasses api.github.com 60 req/hr IP rate limit
     async function fetchGistReadings() {
-      if (!state.gistId) return;
+      if (!state.gistId || !state.gistUser) return;
       try {
-        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(state.gistId)}`, {
-          headers: { "Accept": "application/vnd.github+json" },
-          cache: "no-store"
-        });
+        const rawUrl = `https://gist.githubusercontent.com/${encodeURIComponent(state.gistUser)}/${encodeURIComponent(state.gistId)}/raw/readings.json?t=${Date.now()}`;
+        const res = await fetch(rawUrl, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const fileObj = data.files && (data.files["readings.json"] || Object.values(data.files)[0]);
-        if (!fileObj || !fileObj.content) return;
 
-        const parsed = JSON.parse(fileObj.content);
+        const parsed = await res.json();
         if (typeof parsed.ph === "number") state.current.ph = parsed.ph;
         if (typeof parsed.turbidity === "number") state.current.turbidity = parsed.turbidity;
         if (typeof parsed.water_detected === "boolean") state.current.water_detected = parsed.water_detected;
@@ -1301,14 +1303,18 @@
 
     // Gist Modal
     const modal = document.getElementById("gist-modal");
+    const gistUserInput = document.getElementById("gist-user-input");
     const gistInput = document.getElementById("gist-id-input");
     document.getElementById("open-gist-modal").addEventListener("click", () => {
+      gistUserInput.value = state.gistUser;
       gistInput.value = state.gistId;
       modal.classList.add("open");
     });
     document.getElementById("close-gist-modal").addEventListener("click", () => modal.classList.remove("open"));
     document.getElementById("save-gist-btn").addEventListener("click", () => {
+      state.gistUser = gistUserInput.value.trim();
       state.gistId = gistInput.value.trim();
+      localStorage.setItem("waicheck_gist_user", state.gistUser);
       localStorage.setItem("waicheck_gist_id", state.gistId);
       modal.classList.remove("open");
       fetchGistReadings();
