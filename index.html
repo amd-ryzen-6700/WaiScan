@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>WaiCheck River Monitor · TIS Phantom Shadow</title>
+  <meta name="description" content="WaiCheck River Monitor — student-built freshwater telemetry dashboard by TIS Phantom Shadow." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-muted: #f0eee7;
+      --ink: #1a211e;
+      --ink-muted: #5a6560;
+      --ink-subtle: #838e89;
+      --border: #e3e0d6;
+      --border-strong: #cfc9ba;
+      --accent: #1d6f5f;
+      --accent-soft: rgba(29, 111, 95, 0.1);
+      --green: #1f8a5b;
+      --green-bg: rgba(31, 138, 91, 0.11);
+      --yellow: #c88219;
+      --yellow-bg: rgba(200, 130, 25, 0.12);
+      --red: #d14338;
+      --red-bg: rgba(209, 67, 56, 0.12);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(26, 33, 30, 0.04), 0 4px 14px rgba(26, 33, 30, 0.03);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+
+    /* Layout Shell */
+    .page-shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 264px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 30;
+      transition: transform 0.25s ease;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .team-logo {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #162b26 0%, #1d6f5f 100%);
+      display: grid; place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(29, 111, 95, 0.25);
+    }
+    .brand-title { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+    .brand-caption { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-subtle); }
+    .mobile-close { display: none; margin-left: auto; background: none; border: none; color: var(--ink-muted); cursor: pointer; }
+
+    .sidebar-section-label {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em;
+      color: var(--ink-subtle); margin: 22px 10px 8px;
+    }
+    .nav-links { display: flex; flex-direction: column; gap: 4px; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      text-decoration: none; color: var(--ink-muted);
+      font-size: 0.9rem; font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover { background: var(--surface-muted); color: var(--ink); }
+    .nav-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-live {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); margin-left: auto;
+      box-shadow: 0 0 0 3px var(--green-bg);
+    }
+    .nav-count {
+      margin-left: auto; font-size: 0.75rem; font-weight: 600;
+      background: var(--surface-muted); color: var(--ink);
+      padding: 1px 8px; border-radius: 99px;
+    }
+
+    .station-side {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); cursor: pointer; text-align: left;
+      color: var(--ink);
+    }
+    .station-pin {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--accent);
+    }
+    .station-side-copy { display: flex; flex-direction: column; flex: 1; }
+    .station-side-copy strong { font-size: 0.86rem; }
+    .station-side-copy small { font-size: 0.75rem; color: var(--ink-subtle); }
+
+    .sidebar-bottom { margin-top: auto; padding-top: 16px; }
+    .prototype-card {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 12px; border-radius: var(--radius-md);
+      background: var(--bg); border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .prototype-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .prototype-card strong { display: block; font-size: 0.82rem; }
+    .prototype-card p { font-size: 0.75rem; color: var(--ink-muted); margin-top: 2px; }
+    .sidebar-foot {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+      color: var(--ink-subtle); text-align: center;
+    }
+
+    /* Main Content */
+    .main-content { flex: 1; min-width: 0; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      padding: 14px 32px;
+      background: rgba(246, 245, 240, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .mobile-menu { display: none; background: none; border: none; color: var(--ink); cursor: pointer; }
+    .breadcrumb { font-size: 0.85rem; color: var(--ink-muted); }
+    .breadcrumb span { margin: 0 6px; color: var(--ink-subtle); }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .demo-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .demo-pill span {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--yellow);
+    }
+    .demo-pill.live { border-color: rgba(31, 138, 91, 0.35); color: var(--green); background: var(--green-bg); }
+    .demo-pill.live span { background: var(--green); animation: pulse 1.8s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .audience-switch {
+      display: inline-flex; background: var(--surface-muted);
+      padding: 3px; border-radius: 99px; border: 1px solid var(--border);
+    }
+    .audience-switch button {
+      border: none; background: transparent; padding: 5px 13px;
+      border-radius: 99px; font-size: 0.8rem; font-weight: 600;
+      color: var(--ink-muted); cursor: pointer; transition: all 0.15s;
+    }
+    .audience-switch button.active {
+      background: var(--surface); color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .help-button {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 99px;
+      background: var(--accent); border: 1px solid var(--accent);
+      font-size: 0.8rem; font-weight: 600; color: #fff;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .help-button:hover { opacity: 0.92; }
+
+    .content { max-width: 1180px; margin: 0 auto; padding: 28px 32px 64px; display: flex; flex-direction: column; gap: 26px; }
+
+    /* Welcome Row */
+    .welcome-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 8px;
+    }
+    .eyebrow-line { width: 18px; height: 2px; background: var(--accent); }
+    h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+    .intro { margin-top: 8px; color: var(--ink-muted); font-size: 0.98rem; }
+
+    .station-picker-wrap { display: flex; flex-direction: column; gap: 5px; min-width: 220px; }
+    .station-picker-wrap label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-subtle); }
+    .select-shell {
+      position: relative; display: flex; align-items: center;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm); padding: 0 12px;
+    }
+    .select-shell select {
+      appearance: none; border: none; background: transparent;
+      padding: 9px 26px 9px 8px; font-family: inherit; font-size: 0.9rem;
+      font-weight: 600; color: var(--ink); width: 100%; cursor: pointer; outline: none;
+    }
+    .station-note { font-size: 0.76rem; color: var(--ink-subtle); }
+
+    /* Status Banner */
+    .status-banner {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .device-status-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--green-bg); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .device-status-icon.warn { background: var(--yellow-bg); }
+    .device-light {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.22);
+    }
+    .device-status-icon.warn .device-light {
+      background: var(--yellow); box-shadow: 0 0 0 4px rgba(200, 130, 25, 0.22);
+    }
+    .status-copy { flex: 1; min-width: 220px; }
+    .status-heading { font-weight: 700; font-size: 0.96rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-label {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 2px 8px; border-radius: 99px;
+      background: var(--green-bg); color: var(--green);
+    }
+    .status-label.warn { background: var(--yellow-bg); color: var(--yellow); }
+    .status-copy p { font-size: 0.86rem; color: var(--ink-muted); margin-top: 2px; }
+    .status-side-note {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.8rem; color: var(--ink-muted);
+      padding-left: 16px; border-left: 1px solid var(--border);
+    }
+    .status-signal { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+    .status-signal span { width: 3px; border-radius: 2px; background: var(--green); }
+    .status-signal span:nth-child(1) { height: 6px; }
+    .status-signal span:nth-child(2) { height: 11px; }
+    .status-signal span:nth-child(3) { height: 16px; }
+
+    /* Measurements Grid */
+    .section-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .section-kicker {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--ink-subtle); display: flex; align-items: center; gap: 6px;
+    }
+    h2 { font-size: 1.32rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+    .sample-caption {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.74rem; font-weight: 600; color: var(--ink-muted);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .metric-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px;
+      text-align: left; cursor: pointer; font-family: inherit; color: inherit;
+      transition: all 0.16s ease; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column;
+    }
+    .metric-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .metric-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .metric-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .metric-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .status-dot.green { background: var(--green); }
+    .status-dot.yellow { background: var(--yellow); }
+    .status-dot.red { background: var(--red); }
+    .metric-name { font-size: 0.86rem; font-weight: 600; color: var(--ink-muted); }
+    .metric-reading { margin: 4px 0 12px; display: flex; align-items: baseline; gap: 5px; }
+    .metric-reading span { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.03em; }
+    .metric-reading small { font-size: 0.85rem; font-weight: 600; color: var(--ink-subtle); }
+    .metric-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--ink-subtle);
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .metric-change { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--ink-muted); }
+    .select-hint {
+      margin-top: 10px; font-size: 0.67rem; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--accent);
+    }
+
+    /* Trend Panel */
+    .trend-card {
+      margin-top: 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .trend-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+    .trend-head strong { font-size: 0.95rem; }
+    .trend-head span { font-size: 0.8rem; color: var(--ink-muted); }
+    .trend-svg { width: 100%; height: 130px; display: block; }
+
+    /* Panels & Tables */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-heading {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .demo-tag {
+      background: var(--surface-muted); color: var(--ink-muted);
+      padding: 2px 7px; border-radius: 99px; font-size: 0.66rem;
+    }
+    .register-count { font-size: 0.82rem; font-weight: 600; color: var(--ink-muted); }
+    .register-note { font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 16px; }
+    .register-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .register-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+    .register-table th, .register-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    .register-table thead th {
+      background: var(--bg); font-size: 0.74rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted);
+    }
+    .register-table tbody tr:last-child th, .register-table tbody tr:last-child td { border-bottom: none; }
+    .register-table tbody tr.selected-station { background: rgba(29, 111, 95, 0.04); }
+    .register-value { font-weight: 700; }
+    .register-value span { font-weight: 500; color: var(--ink-subtle); font-size: 0.8rem; }
+    .register-status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+    .register-status.green { background: var(--green-bg); color: var(--green); }
+    .register-status.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .register-status.red { background: var(--red-bg); color: var(--red); }
+
+    /* Public View Cards */
+    .public-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .public-card { padding: 16px; border-radius: var(--radius-md); background: var(--bg); border: 1px solid var(--border); }
+    .public-card h3 { font-size: 0.95rem; margin-bottom: 4px; }
+    .public-card p { font-size: 0.84rem; color: var(--ink-muted); }
+
+    /* River Explorer */
+    .river-explorer-heading {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .river-explorer-heading p { font-size: 0.88rem; color: var(--ink-muted); margin-top: 2px; }
+    .river-explorer-index {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--ink-subtle); background: var(--surface);
+      border: 1px solid var(--border); padding: 6px 12px; border-radius: 99px;
+    }
+    .river-explorer-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .river-view-card, .river-map-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .river-view-topline, .river-map-heading {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .river-view-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; color: var(--accent);
+    }
+    .river-view-badge {
+      font-size: 0.68rem; font-weight: 600; color: var(--ink-subtle);
+      background: var(--bg); padding: 3px 8px; border-radius: 99px;
+    }
+    .river-panorama-window {
+      position: relative; height: 270px; border-radius: var(--radius-md);
+      overflow: hidden; cursor: grab; user-select: none;
+      border: 1px solid var(--border); background: #d8e6df;
+    }
+    .river-panorama-window:active { cursor: grabbing; }
+    .river-panorama-track {
+      position: absolute; top: 0; left: 0; width: 220%; height: 100%;
+      transition: transform 0.12s ease-out;
+    }
+    .river-view-compass {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(26, 33, 30, 0.72); color: #fff;
+      font-size: 0.72rem; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+    }
+    .river-panorama-hint {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(26, 33, 30, 0.72); color: #fff;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 4px 10px; border-radius: 99px;
+    }
+    .river-view-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .river-look-status { font-size: 0.8rem; color: var(--ink-muted); font-weight: 500; }
+    .river-control-buttons { display: flex; gap: 6px; }
+    .river-control-buttons button {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 10px;
+      font-size: 0.8rem; font-weight: 600; color: var(--ink); cursor: pointer;
+    }
+    .river-control-buttons button:hover { border-color: var(--border-strong); }
+    .river-view-caption { font-size: 0.78rem; color: var(--ink-subtle); }
+
+    /* NZ Map */
+    .river-map-scale { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-subtle); text-align: right; }
+    .river-map-canvas {
+      background: #eef3ef; border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 8px;
+      display: grid; place-items: center;
+    }
+    .river-map-svg { width: 100%; max-height: 330px; }
+    .river-island { fill: #d7e2da; stroke: #9fb2a6; stroke-width: 1.5; }
+    .river-map-island-label { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; fill: #6c7f74; }
+    .river-map-riverline { fill: none; stroke: #4b9485; stroke-width: 2; stroke-linecap: round; }
+    .river-map-marker { cursor: pointer; }
+    .river-marker-halo { fill: rgba(29, 111, 95, 0.18); transition: r 0.15s; }
+    .river-marker-dot { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
+    .river-map-marker.selected .river-marker-halo { fill: rgba(209, 67, 56, 0.25); }
+    .river-map-marker.selected .river-marker-dot { fill: var(--red); }
+    .river-map-label { font-size: 10.5px; font-weight: 600; fill: var(--ink); }
+    .river-map-label.label-left { text-anchor: end; }
+    .river-info-box {
+      padding: 12px 14px; border-radius: var(--radius-sm);
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .river-info-box strong { display: block; color: var(--accent); margin-bottom: 2px; }
+
+    /* Alerts */
+    .alert-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .alert-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 13px 15px; border-radius: var(--radius-md);
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .alert-badge {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em;
+      padding: 3px 8px; border-radius: 99px; flex-shrink: 0; margin-top: 2px;
+    }
+    .alert-badge.green { background: var(--green-bg); color: var(--green); }
+    .alert-badge.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .alert-badge.red { background: var(--red-bg); color: var(--red); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(26, 33, 30, 0.45);
+      display: none; place-items: center; padding: 20px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); max-width: 480px; width: 100%;
+      padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.18);
+    }
+    .modal-card h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .modal-card p { font-size: 0.88rem; color: var(--ink-muted); margin-bottom: 14px; }
+    .modal-input {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem; margin-bottom: 14px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .btn-secondary {
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg);
+      font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+    .btn-primary {
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      border: none; background: var(--accent); color: #fff;
+      font-weight: 600; font-size: 0.84rem; cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .river-explorer-grid { grid-template-columns: 1fr; }
+      .public-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu, .mobile-close { display: inline-flex; }
+      .topbar, .content { padding-left: 18px; padding-right: 18px; }
+      .status-side-note { border-left: none; padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="team-logo" aria-label="TIS Phantom Shadow logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+            <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+            <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">WaiCheck</div>
+          <div class="brand-caption">RIVER WATCH · FLL</div>
+        </div>
+        <button class="mobile-close" id="close-sidebar" aria-label="Close navigation">✕</button>
+      </div>
+
+      <div class="sidebar-section-label">MONITOR</div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+          Overview <span class="nav-live"></span>
+        </a>
+        <a class="nav-link" href="#measurements">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>
+          Measurements
+        </a>
+        <a class="nav-link" href="#alerts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+          Alerts <span class="nav-count" id="alert-badge">2</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-label">FIELD STATION</div>
+      <button class="station-side" type="button" id="sidebar-station-btn">
+        <span class="station-pin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        </span>
+        <span class="station-side-copy">
+          <strong id="sidebar-station-name">Willow Bend</strong>
+          <small id="sidebar-station-sub">Creekside reach · ESP32 Node</small>
+        </span>
+      </button>
+
+      <div class="sidebar-bottom">
+        <div class="prototype-card">
+          <div class="prototype-mark">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+          </div>
+          <div>
+            <strong>TIS Phantom Shadow</strong>
+            <p>Student-built freshwater watch between site visits.</p>
+          </div>
+        </div>
+        <div class="sidebar-foot" id="sidebar-foot">GITHUB PAGES · v1.0</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="mobile-menu" id="open-sidebar" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb">River monitoring <span>/</span> <strong id="breadcrumb-view">Council view</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="demo-pill" id="connection-pill"><span></span> <b id="connection-label">SAMPLE SNAPSHOT</b></span>
+          <div class="audience-switch" role="group" aria-label="Choose audience view">
+            <button type="button" class="active" id="btn-council">Council</button>
+            <button type="button" id="btn-public">Public</button>
+          </div>
+          <button class="help-button" type="button" id="open-gist-modal">Connect Live ESP32</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Welcome Row -->
+        <section class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> FIELD NOTEBOOK <span class="mono">/ 01</span></div>
+            <h1>Know your river,<br />between visits.</h1>
+            <p class="intro">A clear read on what’s changing at <strong id="intro-station">Willow Bend</strong> — built for curious teams.</p>
+          </div>
+          <div class="station-picker-wrap">
+            <label for="station-select">MONITORING STATION</label>
+            <div class="select-shell">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              <select id="station-select">
+                <option value="Willow Bend">Willow Bend (ESP32 Live)</option>
+                <option value="Old Mill Ford">Old Mill Ford</option>
+                <option value="Footbridge">Footbridge</option>
+              </select>
+            </div>
+            <span class="station-note" id="station-note">Ready for GitHub Gist telemetry</span>
+          </div>
+        </section>
+
+        <!-- Status Banner -->
+        <section class="status-banner" aria-label="Device indicator status">
+          <div class="device-status-icon" id="status-icon"><span class="device-light"></span></div>
+          <div class="status-copy">
+            <div class="status-heading">
+              Indicator status <span class="status-label" id="status-badge">GREEN · READY</span>
+            </div>
+            <p id="status-description">Displaying baseline sample data. Click “Connect Live ESP32” in the top bar to stream your Gist readings.</p>
+          </div>
+          <div class="status-side-note">
+            <span class="status-signal"><span></span><span></span><span></span></span>
+            <span>Last check<br /><strong id="last-updated-time">Today, Sample Mode</strong></span>
+          </div>
+        </section>
+
+        <!-- Four Signals -->
+        <section id="measurements">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker">THE FOUR SIGNALS</div>
+              <h2>At a glance</h2>
+            </div>
+            <div class="sample-caption" id="readings-mode-caption">DEMO READINGS · CLICK A CARD FOR TREND</div>
+          </div>
+
+          <div class="metric-grid">
+            <button class="metric-card selected" type="button" data-metric="turbidity">
+              <div class="metric-card-top">
+                <span class="metric-icon" style="color:#ef563f;background:rgba(239,86,63,0.09);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+                <span class="status-dot green" id="dot-turbidity"></span>
+              </div>
+              <div class="metric-name">Turbidity</div>
+              <div class="metric-reading"><span id="val-turbidity">8.4</span><small>NTU</small></div>
+              <div class="metric-footer">
+                <span>Water clarity</span>
+                <span class="metric-change" id="delta-turbidity">−1.2 NTU</span>
+              </div>
+              <span class="select-hint" id="hint-turbidity">TREND SELECTED</span>
+            </button>
+
+            <button class="metric-card" type="button" data-metric="ph">
+              <div class="metric-card-top">
+                <span class="metric-icon" style="color:#f39a3f;background:rgba(243,154,63,0.1);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>
+                </span>
+                <span class="status-dot green" id="dot-ph"></span>
+              </div>
+              <div class="metric-name">pH Level</div>
+              <div class="metric-reading"><span id="val-ph">7.30</span><small>pH</small></div>
+              <div class="metric-footer">
+                <span>Acidity / alkalinity</span>
+                <span class="metric-change" id="delta-ph">+0.10 pH</span>
+              </div>
+              <span class="select-hint" id="hint-ph">VIEW TREND</span>
+            </button>
+
+            <button class="metric-card" type="button" data-metric="water">
+              <div class="metric-card-top">
+                <span class="metric-icon" style="color:#1d6f5f;background:rgba(29,111,95,0.1);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+                </span>
+                <span class="status-dot green" id="dot-water"></span>
+              </div>
+              <div class="metric-name">Water Contact</div>
+              <div class="metric-reading"><span id="val-water">Detected</span><small id="unit-water">G32</small></div>
+              <div class="metric-footer">
+                <span>Probe immersion</span>
+                <span class="metric-change" id="delta-water">Active</span>
+              </div>
+              <span class="select-hint" id="hint-water">VIEW TREND</span>
+            </button>
+
+            <button class="metric-card" type="button" data-metric="temp">
+              <div class="metric-card-top">
+                <span class="metric-icon" style="color:#c65339;background:rgba(198,83,57,0.09);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+                </span>
+                <span class="status-dot green" id="dot-temp"></span>
+              </div>
+              <div class="metric-name">Water Temp</div>
+              <div class="metric-reading"><span id="val-temp">16.8</span><small>°C</small></div>
+              <div class="metric-footer">
+                <span>Reference baseline</span>
+                <span class="metric-change" id="delta-temp">−0.6°C</span>
+              </div>
+              <span class="select-hint" id="hint-temp">VIEW TREND</span>
+            </button>
+          </div>
+
+          <!-- Interactive Trend Chart -->
+          <div class="trend-card">
+            <div class="trend-head">
+              <strong id="trend-title">Turbidity Trend (NTU) — Recent Readings</strong>
+              <span id="trend-subtitle">Updates automatically as new ESP32 packets arrive</span>
+            </div>
+            <svg class="trend-svg" id="trend-svg" viewBox="0 0 600 130" preserveAspectRatio="none"></svg>
+          </div>
+        </section>
+
+        <!-- Council Register (Council View) -->
+        <section class="panel" id="council-section">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">COUNCIL DATA REGISTER <span class="demo-tag" id="register-tag">LIVE + SAMPLE</span></div>
+              <h2>All station readings</h2>
+            </div>
+            <span class="register-count">12 readings · 3 stations</span>
+          </div>
+          <p class="register-note">Willow Bend updates automatically from your ESP32 telemetry feed; Old Mill Ford and Footbridge show comparative reach baselines.</p>
+          <div class="register-table-wrap">
+            <table class="register-table">
+              <thead>
+                <tr>
+                  <th>Station</th>
+                  <th>Measure</th>
+                  <th>Current Value</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="register-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Public Summary (Public View) -->
+        <section class="panel" id="public-section" style="display:none;">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">COMMUNITY RIVER SNAPSHOT</div>
+              <h2>Is the stream healthy today?</h2>
+            </div>
+          </div>
+          <p class="register-note" id="public-summary-text">Current readings at Willow Bend are within normal freshwater ranges for aquatic insects and local stream life.</p>
+          <div class="public-grid">
+            <div class="public-card">
+              <h3>Water Clarity</h3>
+              <p id="pub-turb">Low suspended sediment (8.4 NTU). Light reaches riverbed cobbles cleanly.</p>
+            </div>
+            <div class="public-card">
+              <h3>pH Balance</h3>
+              <p id="pub-ph">Neutral pH (7.30), safe for kōura, inanga, and macroinvertebrates.</p>
+            </div>
+            <div class="public-card">
+              <h3>Flow & Probe Check</h3>
+              <p id="pub-water">Water contact confirmed at the sensor housing.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- River Explorer -->
+        <section>
+          <div class="river-explorer-heading">
+            <div>
+              <div class="section-kicker">LOOK CLOSER · FIND YOUR BEARINGS</div>
+              <h2>River explorer</h2>
+              <p>Explore a riverside panorama, then pick a river on the Aotearoa schematic map.</p>
+            </div>
+            <span class="river-explorer-index">FIELD GUIDE <b>02</b></span>
+          </div>
+
+          <div class="river-explorer-grid">
+            <!-- Panorama Viewer -->
+            <article class="river-view-card">
+              <div class="river-view-topline">
+                <span class="river-view-label">360° RIVERSIDE PANORAMA</span>
+                <span class="river-view-badge">INTERACTIVE FIELD SCENE</span>
+              </div>
+              <div class="river-panorama-window" id="pano-window" tabindex="0" aria-label="Riverside panorama. Drag to look around.">
+                <svg class="river-panorama-track" id="pano-track" viewBox="0 0 1200 270" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#cfe3dc"/>
+                      <stop offset="100%" stop-color="#eef3ec"/>
+                    </linearGradient>
+                    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#5da399"/>
+                      <stop offset="100%" stop-color="#2c6e63"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="1200" height="170" fill="url(#skyGrad)"/>
+                  <!-- Distant ranges -->
+                  <path d="M0 155 L140 85 L290 140 L460 70 L640 135 L820 78 L1010 138 L1200 90 L1200 175 L0 175 Z" fill="#9fb8ad"/>
+                  <path d="M0 165 L190 110 L360 155 L560 102 L760 152 L960 108 L1200 150 L1200 180 L0 180 Z" fill="#779688"/>
+                  <!-- River -->
+                  <rect y="168" width="1200" height="102" fill="url(#waterGrad)"/>
+                  <!-- Ripples -->
+                  <path d="M60 195 Q140 190 220 195 M340 215 Q430 210 520 215 M680 192 Q780 187 880 192 M950 225 Q1040 220 1130 225" stroke="rgba(255,255,255,0.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                  <!-- Native riparian flax/trees -->
+                  <path d="M0 270 L0 185 Q90 175 180 215 Q260 245 340 270 Z" fill="#3a5e4d"/>
+                  <path d="M880 270 Q980 225 1080 190 Q1140 178 1200 188 L1200 270 Z" fill="#3a5e4d"/>
+                  <!-- Monitoring stake -->
+                  <rect x="595" y="152" width="8" height="58" rx="2" fill="#f6f5f0"/>
+                  <rect x="591" y="156" width="16" height="10" rx="2" fill="#d14338"/>
+                </svg>
+                <span class="river-view-compass" id="pano-angle">180° · SOUTH-EAST</span>
+                <span class="river-panorama-hint">DRAG OR USE ARROWS</span>
+              </div>
+              <div class="river-view-controls">
+                <span class="river-look-status" id="pano-status">View angle 180° · Willow Bend reach</span>
+                <div class="river-control-buttons">
+                  <button type="button" id="pano-left" aria-label="Look left">◀</button>
+                  <button type="button" id="pano-right" aria-label="Look right">▶</button>
+                  <button type="button" id="pano-reset">Reset view</button>
+                </div>
+              </div>
+              <p class="river-view-caption">Illustrative field reach view showing sensor post placement in mid-channel flow.</p>
+            </article>
+
+            <!-- NZ Schematic Map -->
+            <article class="river-map-card">
+              <div class="river-map-heading">
+                <div>
+                  <span class="river-view-label">AOTEAROA NEW ZEALAND</span>
+                  <h3 style="font-size:1.05rem;">Major rivers, at a glance</h3>
+                </div>
+                <span class="river-map-scale">SCHEMATIC<br />NOT TO SCALE</span>
+              </div>
+
+              <div class="river-map-canvas">
+                <svg class="river-map-svg" viewBox="0 0 390 590" role="img" aria-label="Map of major New Zealand rivers">
+                  <path class="river-island" d="M177 23 L204 33 221 49 215 71 234 88 224 106 237 126 229 147 242 163 228 182 226 204 211 222 207 248 190 264 175 251 164 229 150 215 154 194 138 179 146 158 132 141 144 119 134 101 150 84 148 61 163 48 159 32Z"/>
+                  <path class="river-island" d="M141 284 L165 295 183 317 205 329 215 350 209 370 228 387 216 407 225 428 208 449 214 470 196 488 195 509 178 529 169 552 150 543 143 522 124 511 128 488 110 470 121 449 110 429 125 410 118 390 135 371 127 348 142 329 132 308Z"/>
+                  <path class="river-island" d="M154 555 Q169 548 180 560 L174 575 Q160 579 151 568Z"/>
+                  <text class="river-map-island-label" x="193" y="151">NORTH ISLAND</text>
+                  <text class="river-map-island-label" x="160" y="427">SOUTH ISLAND</text>
+
+                  <path class="river-map-riverline" d="M150 104 Q162 119 144 131 Q155 144 169 159"/>
+                  <path class="river-map-riverline" d="M166 173 Q184 186 165 198"/>
+                  <path class="river-map-riverline" d="M183 212 Q197 224 187 239"/>
+                  <path class="river-map-riverline" d="M121 361 Q108 367 100 378"/>
+                  <path class="river-map-riverline" d="M142 393 Q159 393 177 399"/>
+                  <path class="river-map-riverline" d="M149 417 Q165 420 188 423"/>
+                  <path class="river-map-riverline" d="M160 446 Q178 451 197 455"/>
+                  <path class="river-map-riverline" d="M150 486 Q169 499 183 515"/>
+
+                  <g class="river-map-marker selected" data-river="Waikato" tabindex="0">
+                    <circle class="river-marker-halo" cx="144" cy="125" r="9"/><circle class="river-marker-dot" cx="144" cy="125" r="4"/>
+                    <text class="river-map-label" x="155" y="128">Waikato</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Whanganui" tabindex="0">
+                    <circle class="river-marker-halo" cx="170" cy="192" r="8"/><circle class="river-marker-dot" cx="170" cy="192" r="4"/>
+                    <text class="river-map-label" x="181" y="195">Whanganui</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Rangitīkei" tabindex="0">
+                    <circle class="river-marker-halo" cx="192" cy="229" r="8"/><circle class="river-marker-dot" cx="192" cy="229" r="4"/>
+                    <text class="river-map-label label-left" x="181" y="232">Rangitīkei</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Buller / Kawatiri" tabindex="0">
+                    <circle class="river-marker-halo" cx="134" cy="362" r="8"/><circle class="river-marker-dot" cx="134" cy="362" r="4"/>
+                    <text class="river-map-label" x="145" y="365">Buller / Kawatiri</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Waimakariri" tabindex="0">
+                    <circle class="river-marker-halo" cx="199" cy="394" r="8"/><circle class="river-marker-dot" cx="199" cy="394" r="4"/>
+                    <text class="river-map-label label-left" x="188" y="397">Waimakariri</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Rakaia" tabindex="0">
+                    <circle class="river-marker-halo" cx="204" cy="423" r="8"/><circle class="river-marker-dot" cx="204" cy="423" r="4"/>
+                    <text class="river-map-label label-left" x="193" y="426">Rakaia</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Waitaki" tabindex="0">
+                    <circle class="river-marker-halo" cx="197" cy="455" r="8"/><circle class="river-marker-dot" cx="197" cy="455" r="4"/>
+                    <text class="river-map-label label-left" x="186" y="458">Waitaki</text>
+                  </g>
+                  <g class="river-map-marker" data-river="Clutha / Mata-Au" tabindex="0">
+                    <circle class="river-marker-halo" cx="183" cy="515" r="8"/><circle class="river-marker-dot" cx="183" cy="515" r="4"/>
+                    <text class="river-map-label label-left" x="172" y="518">Clutha / Mata-Au</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="river-info-box" id="river-info-box">
+                <strong>Waikato River · 425 km</strong>
+                New Zealand’s longest river, flowing from Lake Taupō through the Waikato basin to Port Waikato.
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Alerts -->
+        <section class="panel" id="alerts">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">THRESHOLD WATCH</div>
+              <h2>Station alerts</h2>
+            </div>
+          </div>
+          <div class="alert-list" id="alert-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Connect Live Gist Modal -->
+  <div class="modal-backdrop" id="gist-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title">Connect Live ESP32 via GitHub Gist</h3>
+      <p>Paste your public GitHub Gist ID below. WaiCheck will fetch <span class="mono">readings.json</span> every 10 seconds directly from GitHub’s API—no backend server required.</p>
+      <input type="text" class="modal-input" id="gist-id-input" placeholder="e.g. a1b2c3d4e5f6g7h8i9j0" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="simulate-ping-btn">Simulate ESP32 Packet</button>
+        <button type="button" class="btn-secondary" id="close-gist-modal">Cancel</button>
+        <button type="button" class="btn-primary" id="save-gist-btn">Connect & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Optional: Paste your GitHub Gist ID between the quotes so it connects automatically for all visitors
+    const DEFAULT_GIST_ID = "";
+
+    const RIVER_NOTES = {
+      "Waikato": { title: "Waikato River · 425 km", desc: "New Zealand’s longest river, flowing from Lake Taupō through the Waikato basin to Port Waikato." },
+      "Whanganui": { title: "Whanganui River · 290 km", desc: "First river in the world granted legal personhood (Te Awa Tupua), winding from Mt Tongariro to the Tasman Sea." },
+      "Rangitīkei": { title: "Rangitīkei River · 241 km", desc: "Renowned for deep papa-clay gorges and clear headwaters rising in the Kaimanawa Ranges." },
+      "Buller / Kawatiri": { title: "Buller / Kawatiri · 170 km", desc: "High-volume West Coast river draining Lake Rotoiti through dramatic granite gorges to Westport." },
+      "Waimakariri": { title: "Waimakariri River · 151 km", desc: "Classic braided Canterbury river fed by Southern Alps snowmelt north of Christchurch." },
+      "Rakaia": { title: "Rakaia River · 145 km", desc: "Wide gravel-bed braided river carrying glacial meltwater across the Canterbury Plains." },
+      "Waitaki": { title: "Waitaki River · 209 km", desc: "Fed by glacial lakes Tekapo, Pūkaki, and Ōhau, forming the boundary between Canterbury and Otago." },
+      "Clutha / Mata-Au": { title: "Clutha / Mata-Au · 338 km", desc: "New Zealand’s highest-volume river, draining Lakes Wānaka, Hāwea, and Whakatipu." }
+    };
+
+    const state = {
+      gistId: new URLSearchParams(location.search).get("gist") || localStorage.getItem("waicheck_gist_id") || DEFAULT_GIST_ID,
+      liveConnected: false,
+      selectedMetric: "turbidity",
+      audience: "council",
+      station: "Willow Bend",
+      current: { ph: 7.30, turbidity: 8.4, water_detected: true, temp: 16.8 },
+      history: {
+        turbidity: [9.8, 9.5, 9.1, 8.9, 8.6, 8.4],
+        ph: [7.15, 7.18, 7.22, 7.25, 7.28, 7.30],
+        water: [1, 1, 1, 1, 1, 1],
+        temp: [17.4, 17.3, 17.1, 17.0, 16.9, 16.8]
+      }
+    };
+
+    function getStatus(metric, val) {
+      if (metric === "ph") {
+        if (val < 6.5 || val > 8.5) return { level: "yellow", label: "CHECK" };
+        return { level: "green", label: "GREEN" };
+      }
+      if (metric === "turbidity") {
+        if (val > 25) return { level: "red", label: "HIGH" };
+        if (val > 12) return { level: "yellow", label: "ELEVATED" };
+        return { level: "green", label: "GREEN" };
+      }
+      if (metric === "water") {
+        return val ? { level: "green", label: "WET" } : { level: "yellow", label: "DRY" };
+      }
+      return { level: "green", label: "GREEN" };
+    }
+
+    function renderDashboard() {
+      const { ph, turbidity, water_detected, temp } = state.current;
+
+      document.getElementById("val-turbidity").textContent = Number(turbidity).toFixed(1);
+      document.getElementById("val-ph").textContent = Number(ph).toFixed(2);
+      document.getElementById("val-water").textContent = water_detected ? "Detected" : "Dry";
+      document.getElementById("val-temp").textContent = Number(temp).toFixed(1);
+
+      const stTurb = getStatus("turbidity", turbidity);
+      const stPh = getStatus("ph", ph);
+      const stWater = getStatus("water", water_detected);
+
+      document.getElementById("dot-turbidity").className = `status-dot ${stTurb.level}`;
+      document.getElementById("dot-ph").className = `status-dot ${stPh.level}`;
+      document.getElementById("dot-water").className = `status-dot ${stWater.level}`;
+
+      // Banner status
+      const hasWarn = stTurb.level !== "green" || stPh.level !== "green" || !water_detected;
+      const statusIcon = document.getElementById("status-icon");
+      const statusBadge = document.getElementById("status-badge");
+      statusIcon.className = hasWarn ? "device-status-icon warn" : "device-status-icon";
+      statusBadge.className = hasWarn ? "status-label warn" : "status-label";
+      statusBadge.textContent = `${hasWarn ? "YELLOW" : "GREEN"} · ${state.liveConnected ? "LIVE ESP32" : "SAMPLE"}`;
+
+      if (state.liveConnected) {
+        document.getElementById("status-description").textContent =
+          `Live telemetry active from ESP32 via GitHub Gist (${state.gistId.slice(0, 8)}…).`;
+        document.getElementById("readings-mode-caption").textContent = "LIVE TELEMETRY · POLLING EVERY 10S";
+      }
+
+      // Public copy
+      document.getElementById("pub-turb").textContent =
+        `Measured clarity is ${Number(turbidity).toFixed(1)} NTU (${stTurb.level === "green" ? "clear stream flow" : "elevated sediment"}).`;
+      document.getElementById("pub-ph").textContent =
+        `Stream pH is ${Number(ph).toFixed(2)} (${stPh.level === "green" ? "healthy neutral range for aquatic life" : "outside typical 6.5–8.5 range"}).`;
+      document.getElementById("pub-water").textContent =
+        water_detected ? "Water contact confirmed on probe G32." : "Probe G32 currently reports dry / above water level.";
+
+      // Council table
+      const rows = [
+        { station: "Willow Bend (Live)", measure: "Turbidity", val: `${Number(turbidity).toFixed(1)} NTU`, status: stTurb, selected: true },
+        { station: "Willow Bend (Live)", measure: "pH Level", val: `${Number(ph).toFixed(2)} pH`, status: stPh, selected: true },
+        { station: "Willow Bend (Live)", measure: "Water Contact", val: water_detected ? "Detected" : "Dry", status: stWater, selected: true },
+        { station: "Willow Bend (Live)", measure: "Water Temp", val: `${Number(temp).toFixed(1)} °C`, status: { level: "green", label: "GREEN" }, selected: true },
+        { station: "Old Mill Ford", measure: "Turbidity", val: "12.7 NTU", status: { level: "yellow", label: "YELLOW" }, selected: false },
+        { station: "Old Mill Ford", measure: "pH Level", val: "7.10 pH", status: { level: "green", label: "GREEN" }, selected: false },
+        { station: "Footbridge", measure: "Turbidity", val: "6.9 NTU", status: { level: "green", label: "GREEN" }, selected: false },
+        { station: "Footbridge", measure: "pH Level", val: "7.50 pH", status: { level: "green", label: "GREEN" }, selected: false }
+      ];
+
+      document.getElementById("register-tbody").innerHTML = rows.map(r => `
+        <tr class="${r.selected ? "selected-station" : ""}">
+          <th>${r.station}</th>
+          <td>${r.measure}</td>
+          <td class="register-value">${r.val}</td>
+          <td><span class="register-status ${r.status.level}"><span class="status-dot ${r.status.level}"></span> ${r.status.label}</span></td>
+        </tr>
+      `).join("");
+
+      // Alerts
+      const alerts = [];
+      if (stPh.level !== "green") {
+        alerts.push({ level: "yellow", title: `pH reading (${Number(ph).toFixed(2)}) outside 6.5–8.5 target range`, detail: "Check probe calibration buffer or unsubmerged sensor reading." });
+      }
+      if (stTurb.level !== "green") {
+        alerts.push({ level: stTurb.level, title: `Turbidity elevated at ${Number(turbidity).toFixed(1)} NTU`, detail: "Possible runoff or suspended sediment pulse at Willow Bend." });
+      }
+      if (!water_detected) {
+        alerts.push({ level: "yellow", title: "Water contact probe (G32) reports DRY", detail: "Sensor housing may be above low-flow water level." });
+      }
+      alerts.push({ level: "green", title: "ESP32 Telemetry Link Nominal", detail: state.liveConnected ? "Receiving 10-second updates via GitHub Gist." : "Ready to connect GitHub Gist ID." });
+
+      document.getElementById("alert-badge").textContent = alerts.length;
+      document.getElementById("alert-list").innerHTML = alerts.map(a => `
+        <div class="alert-item">
+          <span class="alert-badge ${a.level}">${a.level.toUpperCase()}</span>
+          <div>
+            <strong style="font-size:0.9rem;display:block;">${a.title}</strong>
+            <span style="font-size:0.83rem;color:var(--ink-muted);">${a.detail}</span>
+          </div>
+        </div>
+      `).join("");
+
+      renderTrendChart();
+    }
+
+    function renderTrendChart() {
+      const titles = {
+        turbidity: "Turbidity Trend (NTU) — Recent Readings",
+        ph: "pH Trend (pH) — Recent Readings",
+        water: "Water Contact State (1 = Detected, 0 = Dry)",
+        temp: "Water Temperature Trend (°C)"
+      };
+      document.getElementById("trend-title").textContent = titles[state.selectedMetric];
+
+      const series = state.history[state.selectedMetric];
+      const min = Math.min(...series);
+      const max = Math.max(...series);
+      const span = max - min || 1;
+      const w = 600, h = 130, pad = 20;
+
+      const pts = series.map((v, i) => {
+        const x = pad + (i * (w - pad * 2)) / Math.max(1, series.length - 1);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const circles = series.map((v, i) => {
+        const [x, y] = pts[i].split(",");
+        return `<circle cx="${x}" cy="${y}" r="4.5" fill="#1d6f5f" stroke="#fff" stroke-width="2"/>`;
+      }).join("");
+
+      document.getElementById("trend-svg").innerHTML = `
+        <polyline fill="none" stroke="#1d6f5f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"/>
+        ${circles}
+      `;
+    }
+
+    async function fetchGistReadings() {
+      if (!state.gistId) return;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(state.gistId)}`, {
+          headers: { "Accept": "application/vnd.github+json" },
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const fileObj = data.files && (data.files["readings.json"] || Object.values(data.files)[0]);
+        if (!fileObj || !fileObj.content) return;
+
+        const parsed = JSON.parse(fileObj.content);
+        if (typeof parsed.ph === "number") state.current.ph = parsed.ph;
+        if (typeof parsed.turbidity === "number") state.current.turbidity = parsed.turbidity;
+        if (typeof parsed.water_detected === "boolean") state.current.water_detected = parsed.water_detected;
+
+        state.history.ph.push(state.current.ph);
+        state.history.turbidity.push(state.current.turbidity);
+        state.history.water.push(state.current.water_detected ? 1 : 0);
+        if (state.history.ph.length > 12) {
+          state.history.ph.shift();
+          state.history.turbidity.shift();
+          state.history.water.shift();
+        }
+
+        state.liveConnected = true;
+        const pill = document.getElementById("connection-pill");
+        pill.classList.add("live");
+        document.getElementById("connection-label").textContent = "LIVE · GITHUB GIST";
+        document.getElementById("last-updated-time").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        renderDashboard();
+      } catch (err) {
+        console.warn("Gist fetch error:", err);
+      }
+    }
+
+    // Metric Card Selection
+    document.querySelectorAll(".metric-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedMetric = btn.dataset.metric;
+        document.querySelectorAll(".metric-card").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("selected", active);
+          b.querySelector(".select-hint").textContent = active ? "TREND SELECTED" : "VIEW TREND";
+        });
+        renderTrendChart();
+      });
+    });
+
+    // Audience Switch
+    const btnCouncil = document.getElementById("btn-council");
+    const btnPublic = document.getElementById("btn-public");
+    btnCouncil.addEventListener("click", () => {
+      btnCouncil.classList.add("active"); btnPublic.classList.remove("active");
+      document.getElementById("breadcrumb-view").textContent = "Council view";
+      document.getElementById("council-section").style.display = "block";
+      document.getElementById("public-section").style.display = "none";
+    });
+    btnPublic.addEventListener("click", () => {
+      btnPublic.classList.add("active"); btnCouncil.classList.remove("active");
+      document.getElementById("breadcrumb-view").textContent = "Public view";
+      document.getElementById("council-section").style.display = "none";
+      document.getElementById("public-section").style.display = "block";
+    });
+
+    // Station Selector
+    document.getElementById("station-select").addEventListener("change", (e) => {
+      state.station = e.target.value;
+      document.getElementById("intro-station").textContent = state.station;
+      document.getElementById("sidebar-station-name").textContent = state.station;
+    });
+
+    // Panorama Drag & Buttons
+    let panoPercent = 25;
+    const panoTrack = document.getElementById("pano-track");
+    const updatePano = () => {
+      panoPercent = Math.max(0, Math.min(54, panoPercent));
+      panoTrack.style.transform = `translateX(-${panoPercent}%)`;
+      const deg = Math.round(110 + (panoPercent / 54) * 140);
+      document.getElementById("pano-angle").textContent = `${deg}° · REACH VIEW`;
+      document.getElementById("pano-status").textContent = `View angle ${deg}° · ${state.station} reach`;
+    };
+    document.getElementById("pano-left").addEventListener("click", () => { panoPercent -= 8; updatePano(); });
+    document.getElementById("pano-right").addEventListener("click", () => { panoPercent += 8; updatePano(); });
+    document.getElementById("pano-reset").addEventListener("click", () => { panoPercent = 25; updatePano(); });
+
+    let dragging = false, startX = 0;
+    const panoWin = document.getElementById("pano-window");
+    panoWin.addEventListener("pointerdown", e => { dragging = true; startX = e.clientX; });
+    window.addEventListener("pointerup", () => { dragging = false; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      panoPercent -= (e.clientX - startX) * 0.08;
+      startX = e.clientX;
+      updatePano();
+    });
+
+    // NZ River Map Markers
+    document.querySelectorAll(".river-map-marker").forEach(marker => {
+      marker.addEventListener("click", () => {
+        document.querySelectorAll(".river-map-marker").forEach(m => m.classList.remove("selected"));
+        marker.classList.add("selected");
+        const info = RIVER_NOTES[marker.dataset.river];
+        if (info) {
+          document.getElementById("river-info-box").innerHTML = `<strong>${info.title}</strong>${info.desc}`;
+        }
+      });
+    });
+
+    // Modal & Live Setup
+    const modal = document.getElementById("gist-modal");
+    const gistInput = document.getElementById("gist-id-input");
+    document.getElementById("open-gist-modal").addEventListener("click", () => {
+      gistInput.value = state.gistId;
+      modal.classList.add("open");
+    });
+    document.getElementById("close-gist-modal").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("save-gist-btn").addEventListener("click", () => {
+      state.gistId = gistInput.value.trim();
+      localStorage.setItem("waicheck_gist_id", state.gistId);
+      modal.classList.remove("open");
+      fetchGistReadings();
+    });
+    document.getElementById("simulate-ping-btn").addEventListener("click", () => {
+      state.current.ph = +(7.0 + Math.random() * 0.6).toFixed(2);
+      state.current.turbidity = +(5.0 + Math.random() * 7.5).toFixed(1);
+      state.current.water_detected = true;
+      state.history.ph.push(state.current.ph);
+      state.history.turbidity.push(state.current.turbidity);
+      state.history.water.push(1);
+      document.getElementById("last-updated-time").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      modal.classList.remove("open");
+      renderDashboard();
+    });
+
+    // Mobile Sidebar
+    document.getElementById("open-sidebar").addEventListener("click", () => document.getElementById("sidebar").classList.add("open"));
+    document.getElementById("close-sidebar").addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
+
+    // Boot
+    renderDashboard();
+    if (state.gistId) {
+      fetchGistReadings();
+    }
+    setInterval(fetchGistReadings, 10000);
+  </script>
+</body>
+</html>
