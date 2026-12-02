@@ -819,28 +819,27 @@
                 <iframe
                   id="streetview-iframe"
                   title="Real-life 360 degree view of New Zealand river"
-                  src="https://maps.google.com/maps?q=-39.6133,176.9392&layer=c&cbll=-39.6133,176.9392&cbp=12,35,0,0,0&output=svembed"
-                  allow="accelerometer; gyroscope; magnetometer; fullscreen"
-                  allowfullscreen
+                  src="https://www.google.com/maps/embed?pb=!4v1796253934489!6m8!1m7!1s5Pm84IN1Fpcvqkwaq817Mg!2m2!1d-39.60622314607703!2d176.9321202776873!3f332.57693973187264!4f-17.466598760117762!5f0.7820865974627469"
+                  allow="fullscreen"
                   loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade">
+                  referrerpolicy="strict-origin-when-cross-origin">
                 </iframe>
                 <div id="local-pano-viewer"></div>
               </div>
 
               <div class="river-view-controls">
                 <div class="river-control-buttons">
-                  <button type="button" class="primary-mini" id="mode-streetview-btn">Real Street View 360°</button>
+                  <button type="button" class="primary-mini" id="paste-embed-btn">Paste 360° Embed Link</button>
                   <label class="file-upload-label" title="Load your own 360° photo file from your phone or camera">
                     📷 Load My 360° Photo
                     <input type="file" id="upload-360-file" accept="image/*" style="display:none;" />
                   </label>
                 </div>
-                <a class="external-link-btn" id="open-gmaps-360" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-39.6133,176.9392&heading=35" target="_blank" rel="noopener">
-                  Open Fullscreen ↗
+                <a class="external-link-btn" id="open-gmaps-360" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-39.60622314607703,176.9321202776873&heading=332.58" target="_blank" rel="noopener">
+                  Open in Google Maps ↗
                 </a>
               </div>
-              <p class="river-view-caption" id="pano-caption">Drag inside the Street View frame to look around in real life, or click any river pin on the map to jump to that river’s bridge view.</p>
+              <p class="river-view-caption" id="pano-caption">Real Google Street View 360° at Black Bridge · Haumoana (Tukituki River). Drag inside the frame to look around in 360°.</p>
             </article>
 
             <!-- Real Leaflet Interactive Map of New Zealand -->
@@ -904,15 +903,19 @@
     const DEFAULT_GIST_USER = "amd-ryzen-6700";
     const DEFAULT_GIST_ID = "bec805e4a7964b5fab8bff59ca563634";
 
+    const DEFAULT_EMBEDS = {
+      "Tukituki River": "https://www.google.com/maps/embed?pb=!4v1796253934489!6m8!1m7!1s5Pm84IN1Fpcvqkwaq817Mg!2m2!1d-39.60622314607703!2d176.9321202776873!3f332.57693973187264!4f-17.466598760117762!5f0.7820865974627469"
+    };
+
     const NZ_RIVERS = [
       {
         name: "Tukituki River",
         crossing: "Black Bridge · Haumoana",
         region: "Hawke's Bay · 117 km",
-        lat: -39.6133,
-        lng: 176.9392,
-        heading: 35,
-        zoom: 14,
+        lat: -39.60622314607703,
+        lng: 176.9321202776873,
+        heading: 332.58,
+        zoom: 15,
         desc: "Black Bridge crossing near Haumoana — flows from the Ruahine Range across the Heretaunga Plains to Hawke Bay."
       },
       {
@@ -1131,7 +1134,7 @@
       `;
     }
 
-    // Uses gist.githubusercontent.com directly — bypasses api.github.com 60 req/hr IP rate limit
+    // Fetch readings.json directly from raw Gist CDN (bypasses api.github.com 60 req/hr IP rate limit)
     async function fetchGistReadings() {
       if (!state.gistId || !state.gistUser) return;
       try {
@@ -1168,19 +1171,48 @@
     const svIframe = document.getElementById("streetview-iframe");
     const localPanoDiv = document.getElementById("local-pano-viewer");
     let localPanoViewer = null;
+    let activeRiver = NZ_RIVERS[0];
 
-    function updateStreetView(river) {
-      localPanoDiv.style.display = "none";
-      svIframe.style.display = "block";
-      svIframe.src = `https://maps.google.com/maps?q=${river.lat},${river.lng}&layer=c&cbll=${river.lat},${river.lng}&cbp=12,${river.heading},0,0,0&output=svembed`;
-      document.getElementById("sv-location-label").textContent = `REAL-LIFE 360° · ${river.name.toUpperCase()} (${river.crossing.toUpperCase()})`;
-      document.getElementById("open-gmaps-360").href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${river.lat},${river.lng}&heading=${river.heading}`;
-      document.getElementById("pano-caption").textContent = `Real Google Street View 360° at ${river.crossing} (${river.name}). Drag to look around in 360°.`;
+    function getSavedEmbed(riverName) {
+      const saved = JSON.parse(localStorage.getItem("waicheck_sv_embeds") || "{}");
+      return saved[riverName] || DEFAULT_EMBEDS[riverName] || "";
     }
 
-    document.getElementById("mode-streetview-btn").addEventListener("click", () => {
+    function updateStreetView(river) {
+      activeRiver = river;
       localPanoDiv.style.display = "none";
       svIframe.style.display = "block";
+
+      const embedUrl = getSavedEmbed(river.name);
+      if (embedUrl && embedUrl.startsWith("https://www.google.com/maps/embed")) {
+        svIframe.src = embedUrl;
+        document.getElementById("pano-caption").textContent =
+          `Real Google Street View 360° at ${river.crossing} (${river.name}). Drag inside the frame to look around.`;
+      } else {
+        svIframe.removeAttribute("src");
+        document.getElementById("pano-caption").innerHTML =
+          `No <code>embed?pb=</code> URL saved yet for <strong>${river.name}</strong>. Click <strong>Open in Google Maps ↗</strong>, copy the <em>Embed a map</em> link, and click <strong>Paste 360° Embed Link</strong>.`;
+      }
+
+      document.getElementById("sv-location-label").textContent =
+        `REAL-LIFE 360° · ${river.name.toUpperCase()} (${river.crossing.toUpperCase()})`;
+      document.getElementById("open-gmaps-360").href =
+        `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${river.lat},${river.lng}&heading=${river.heading}`;
+    }
+
+    document.getElementById("paste-embed-btn").addEventListener("click", () => {
+      const raw = prompt(`Paste the Google Maps "Embed a map" <iframe> or https://www.google.com/maps/embed?pb=... URL for ${activeRiver.name}:`);
+      if (!raw) return;
+      const match = raw.match(/src=["']([^"']+)["']/i);
+      const cleanUrl = (match ? match[1] : raw).trim();
+      if (!cleanUrl.startsWith("https://www.google.com/maps/embed")) {
+        alert("Please paste the Google Maps Embed URL starting with https://www.google.com/maps/embed?pb=...");
+        return;
+      }
+      const saved = JSON.parse(localStorage.getItem("waicheck_sv_embeds") || "{}");
+      saved[activeRiver.name] = cleanUrl;
+      localStorage.setItem("waicheck_sv_embeds", JSON.stringify(saved));
+      updateStreetView(activeRiver);
     });
 
     document.getElementById("upload-360-file").addEventListener("change", (e) => {
@@ -1198,7 +1230,7 @@
         showFullscreenCtrl: true
       });
       document.getElementById("sv-location-label").textContent = `YOUR 360° FIELD PHOTO · ${file.name.toUpperCase()}`;
-      document.getElementById("pano-caption").textContent = `Viewing your uploaded 360° photo (${file.name}). Click "Real Street View 360°" anytime to switch back.`;
+      document.getElementById("pano-caption").textContent = `Viewing your uploaded 360° photo (${file.name}).`;
     });
 
     // --- Real Interactive New Zealand Map (Leaflet) ---
@@ -1337,6 +1369,7 @@
 
     // Boot
     renderDashboard();
+    updateStreetView(NZ_RIVERS[0]);
     if (state.gistId) {
       fetchGistReadings();
     }
